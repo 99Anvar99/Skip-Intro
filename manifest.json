@@ -1,0 +1,9 @@
+{
+  "name": "Skip_Intro",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "Skips the startup splash screens in Gamble With Your Friends while leaving the game's auth and network setup flow intact.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}

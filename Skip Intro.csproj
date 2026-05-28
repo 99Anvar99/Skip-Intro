@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <AssemblyName>Skip_Intro</AssemblyName>
+        <Product>Skip loading intro for GWYF</Product>
+        <Version>1.0.0</Version>
+        <LangVersion>latest</LangVersion>
+        <NoWarn>$(NoWarn);AD0001</NoWarn>
+        <RestoreAdditionalProjectSources>
+            https://api.nuget.org/v3/index.json;
+            https://nuget.bepinex.dev/v3/index.json;
+            https://nuget.samboy.dev/v3/index.json
+        </RestoreAdditionalProjectSources>
+        <RootNamespace>Skip_Intro</RootNamespace>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+      <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+      <PlatformTarget>x64</PlatformTarget>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all"/>
+        <PackageReference Include="BepInEx.Core" Version="5.*"/>
+        <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*"/>
+        <PackageReference Include="UnityEngine.Modules" Version="5.6.0" IncludeAssets="compile"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
+        <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" PrivateAssets="all"/>
+    </ItemGroup>
+
+    <Target Name="BuildThunderstorePackage" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+        <PropertyGroup>
+            <ThunderstoreOutputDir>$(MSBuildProjectDirectory)\bin\Release\thunderstore</ThunderstoreOutputDir>
+            <ThunderstorePackageDir>$(ThunderstoreOutputDir)\$(AssemblyName)</ThunderstorePackageDir>
+            <ThunderstoreZip>$(ThunderstoreOutputDir)\$(AssemblyName)-$(Version).zip</ThunderstoreZip>
+        </PropertyGroup>
+
+        <RemoveDir Directories="$(ThunderstorePackageDir)"/>
+        <MakeDir Directories="$(ThunderstorePackageDir)\plugins"/>
+
+        <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(ThunderstorePackageDir)\plugins\$(TargetFileName)"/>
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\manifest.json" DestinationFolder="$(ThunderstorePackageDir)"/>
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\README.md" DestinationFolder="$(ThunderstorePackageDir)"/>
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\CHANGELOG.md" DestinationFolder="$(ThunderstorePackageDir)"/>
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\LICENSE" DestinationFolder="$(ThunderstorePackageDir)"/>
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\icon.png" DestinationFolder="$(ThunderstorePackageDir)" Condition="Exists('$(MSBuildProjectDirectory)\icon.png')"/>
+
+        <Delete Files="$(ThunderstoreZip)" Condition="Exists('$(ThunderstoreZip)')"/>
+        <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -Command &quot;Compress-Archive -Path '$(ThunderstorePackageDir)\*' -DestinationPath '$(ThunderstoreZip)' -Force&quot;"/>
+
+        <Message Importance="High" Text="Thunderstore package created: $(ThunderstoreZip)"/>
+    </Target>
+</Project>
